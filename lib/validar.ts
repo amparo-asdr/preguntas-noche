@@ -94,6 +94,35 @@ export function validarModeracion(datos: Record<string, unknown>): Resultado<Cam
   return { ok: true, valor: cambio };
 }
 
+export type NuevoMiembro = { usuario: string; nombre: string | null };
+const USUARIO_GITHUB = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
+
+// Acepta «usuario», «@usuario» o el link del perfil (github.com/usuario), y lo guarda en minúscula.
+export function validarMiembro(datos: Record<string, unknown>): Resultado<NuevoMiembro> {
+  if (typeof datos.usuario !== "string") return { ok: false, error: "Escribe tu usuario de GitHub." };
+  const usuario = datos.usuario
+    .trim()
+    .replace(/^(?:https?:\/\/)?(?:www\.)?github\.com\//i, "")
+    .replace(/^@/, "")
+    .replace(/\/+$/, "");
+  if (!usuario) return { ok: false, error: "Escribe tu usuario de GitHub." };
+  if (!USUARIO_GITHUB.test(usuario))
+    return {
+      ok: false,
+      error: "Ese usuario de GitHub no parece válido: solo letras, números y guiones, hasta 39 caracteres.",
+    };
+
+  let nombre: string | null = null;
+  if (datos.nombre != null) {
+    if (typeof datos.nombre !== "string") return { ok: false, error: "Revisa tu nombre." };
+    nombre = limpiar(datos.nombre).replace(/\s+/g, " ") || null;
+    if (nombre && largo(nombre) > LIMITES.nombre)
+      return { ok: false, error: `El nombre puede tener hasta ${LIMITES.nombre} caracteres.` };
+  }
+
+  return { ok: true, valor: { usuario: usuario.toLowerCase(), nombre } };
+}
+
 // Error para la persona: { error } con el código que corresponde.
 export function responderError(status: number, error: string, reintentarEn?: number) {
   const headers: Record<string, string> = { "Cache-Control": "no-store" };

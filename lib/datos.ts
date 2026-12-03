@@ -1,7 +1,7 @@
 import "server-only";
 import { supabaseServidor } from "./supabase-servidor";
 import type { Estado, Pregunta } from "./tipos";
-import type { CambioModeracion, NuevaPregunta } from "./validar";
+import type { CambioModeracion, NuevaPregunta, NuevoMiembro } from "./validar";
 
 // Única puerta a las tablas noche_*. Usa la llave secreta; nunca devuelve el correo hacia afuera.
 
@@ -93,4 +93,25 @@ async function aplicarModeracion(id: string, cambio: CambioModeracion): Promise<
     if (actual) return { pregunta: actual as Pregunta, correo: null, recienRespondida: false };
   }
   return null;
+}
+
+// «Súmate al código». Si el usuario ya estaba, no se duplica ni se pisa su invitación.
+// Devuelve true si es nuevo.
+export async function sumarAlEquipo(miembro: NuevoMiembro): Promise<boolean> {
+  const { data, error } = await supabaseServidor()
+    .from("noche_equipo")
+    .upsert(miembro, { onConflict: "usuario", ignoreDuplicates: true })
+    .select("usuario");
+  if (error) throw error;
+  return (data ?? []).length > 0;
+}
+
+// Solo cuántos son: la lista de usuarios nunca sale hacia el navegador.
+export async function contarEquipo(): Promise<number> {
+  const { count, error } = await supabaseServidor()
+    .from("noche_equipo")
+    .select("usuario", { count: "exact", head: true });
+  if (error) throw error;
+  if (count === null) throw new Error("noche_equipo no respondió el conteo (¿falta la migración?)");
+  return count;
 }

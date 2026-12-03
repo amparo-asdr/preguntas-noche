@@ -4,6 +4,7 @@ import { useState } from "react";
 import { LIMITES, type Pregunta } from "@/lib/tipos";
 import { leerError, usePreguntas } from "@/lib/usar-preguntas";
 import { useVotante } from "@/lib/usar-votante";
+import Link from "next/link";
 import { Marca } from "@/components/marca";
 
 const CORREO_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -94,6 +95,10 @@ export function Celular() {
           </ul>
         </section>
       )}
+
+      <Link href="/sumate" className="mt-12 self-center text-[14px] font-light text-[var(--gris)] underline decoration-[var(--ambar)] decoration-2 underline-offset-4">
+        Súmate a editar esta app
+      </Link>
     </main>
   );
 }

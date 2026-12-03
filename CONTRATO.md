@@ -20,7 +20,8 @@ Nadie instala dependencias ni hace commits: si falta algo, se anota en la secci�
 
 - `noche_preguntas`: `id uuid pk default gen_random_uuid()`, `texto text` (3 a 280), `nombre text null` (hasta 40), `correo text null`, `votos int default 0`, `estado text default 'abierta'` (abierta | respondiendo | respondida), `oculta bool default false`, `creado_en timestamptz default now()`.
 - `noche_votos`: `pregunta_id uuid fk`, `votante text` (id al azar que guarda el celular), `creado_en`, pk (pregunta_id, votante).
-- RLS prendido en las dos, sin políticas para anónimos: todo pasa por la API con la llave secreta. El correo nunca sale de la base hacia el navegador.
+- `noche_equipo` («Súmate al código»): `usuario text pk` (usuario de GitHub, `^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$`, guardado en minúscula), `nombre text null` (hasta 40), `invitado_en timestamptz null`, `error text null`, `creado_en timestamptz default now()`. Migración `20261203213000_noche_equipo.sql`, sin aplicar: la aplica el integrador en la base nueva.
+- RLS prendido en las tres, sin políticas para anónimos: todo pasa por la API con la llave secreta. El correo nunca sale de la base hacia el navegador.
 
 ## API (la hace «datos»)
 
@@ -28,6 +29,8 @@ Nadie instala dependencias ni hace commits: si falta algo, se anota en la secci�
 - `POST /api/preguntas` body `{ texto, nombre?, correo? }` → `201 { pregunta }`; valida largos y correo; límite de 5 preguntas por IP cada 10 minutos.
 - `POST /api/preguntas/[id]/votar` body `{ votante }` → `{ votos }`; un voto por votante por pregunta (repetir no suma); atómico.
 - `PATCH /api/preguntas/[id]` header `x-moderar: <ADMIN_TOKEN>` body `{ estado }` o `{ oculta: true }` → `{ pregunta }`. Al pasar a `respondida`, si tiene correo, llama `avisarRespondida(pregunta, correo)` de `lib/correos.ts` sin bloquear la respuesta.
+- `GET /api/equipo` → `{ cuantos }`: solo el número, nunca la lista de usuarios.
+- `POST /api/equipo` body `{ usuario, nombre?, votante? }` → `201 { ok: true }` si es nuevo, `200 { ok: true }` si ya estaba (no duplica ni pisa la invitación). Acepta `usuario`, `@usuario` o el link `github.com/usuario`. Límite: 10 por IP cada 10 minutos; si viene `votante`, 10 por celular y 60 por IP (misma razón que en preguntas: la sala comparte wifi). Tope total 300 cada 10 min.
 - Errores: `{ error: "texto en castellano para la persona" }` con 400, 401, 404 o 429.
 
 ## Pantallas (las hace «pantallas»)

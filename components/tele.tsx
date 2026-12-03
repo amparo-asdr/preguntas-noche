@@ -128,6 +128,9 @@ export function Tele() {
             <p className="break-all font-black text-[var(--ambar)]" style={{ fontSize: escrita.length > 24 ? u(1.5) : u(2) }}>
               {escrita}
             </p>
+            <p className="mt-auto font-light opacity-80" style={{ fontSize: u(0.95) }}>
+              Para editar el código: <span className="font-black">{escrita ? `${escrita}/sumate` : "/sumate"}</span>
+            </p>
           </aside>
         </div>
       </div>
