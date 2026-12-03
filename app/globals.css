@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+/* Beers & Code: fondo blanco, tinta casi negra, ámbar como único acento.
+   Helvetica Neue 900 en titulares y 300 en texto. Esquinas duras, sin sombras ni degradados. */
+:root {
+  --fondo: #ffffff;
+  --tinta: #0a0a0a;
+  --ambar: #e8b24a;
+  --rojo: #ce1d00;
+  --gris: #5f5f5f;
+  --letra: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+html, body { background: var(--fondo); color: var(--tinta); font-family: var(--letra); font-weight: 300; -webkit-font-smoothing: antialiased; }
+* { border-radius: 0; box-shadow: none; }
+.cifra { font-variant-numeric: tabular-nums; }
